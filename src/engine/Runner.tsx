@@ -14,6 +14,14 @@ import { ChateauxQ } from './ChateauxQ'
 import { MystereQ } from './MystereQ'
 import { CapaciteQ } from './CapaciteQ'
 import { DicteeQ } from './DicteeQ'
+import { NombresQ } from './NombresQ'
+import { MasseQ } from './MasseQ'
+import { ProblemeQ } from './ProblemeQ'
+import { FormesQ } from './FormesQ'
+import { explainNombres } from './nombres'
+import { billeName, explainMasse } from './masse'
+import { problemeCalc } from './probleme'
+import { explainFormes } from './formes'
 import { CantonQ, ContinentQ, DrapeauQ } from './GeoQ'
 import { WORLD, cantonByCode, continentById } from './geo'
 import { makeQuestion, parseList, speech as dicteeSpeech, tips as dicteeTips } from './dictee'
@@ -132,6 +140,35 @@ export function Runner({ exercise, items, onFinished, childName, test, skill, on
       return q.mode === 'verser'
         ? { text: <>Qui contient le plus ? Verse le <strong style={{ color: q.a.color }}>{q.a.name}</strong> dans le <strong style={{ color: q.b.color }}>{q.b.name}</strong> pour comparer.</>, speech: `Qui contient le plus ? Le récipient ${q.a.name} est plein. Verse-le dans le ${q.b.name} pour comparer.` }
         : { text: <>Qui contient le plus ?</>, speech: `On a rempli le ${q.a.name} jusqu'en haut, puis on l'a versé dans le ${q.b.name}. Lequel contient le plus ?` }
+    if (q.kind === 'nombres') {
+      if (q.part === 'lire') return { text: <>Écris ce nombre en chiffres.</>, speech: 'Lis le nombre écrit en lettres, et écris-le en chiffres.' }
+      if (q.part === 'oral') return { text: <>Écoute le nombre 🔊 et écris-le en chiffres.</>, speech: words(q.n) }
+      if (q.part === 'ecrire') return { text: <>Comment s'écrit ce nombre en lettres ?</>, speech: "Comment s'écrit ce nombre en lettres ? Lis bien chaque réponse." }
+      if (q.variant === 'decompose') return { text: <>Décompose le nombre en dizaines et unités.</>, speech: `Combien de dizaines et combien d'unités dans ${words(q.n)} ?` }
+      if (q.variant === 'combien') return { text: <>Combien de dizaines ?</>, speech: `Combien de dizaines dans ${words(q.n)} ?` }
+      if (q.variant === 'compose') return { text: <>Quel est ce nombre ?</>, speech: `${q.d} dizaines et ${q.u} unités, ça fait quel nombre ?` }
+      if (q.variant === 'ranger') return { text: <>Range les nombres du <strong>plus petit</strong> au <strong>plus grand</strong>.</>, speech: 'Range les nombres du plus petit au plus grand. Touche d’abord le plus petit.' }
+      return { text: <>Compare : <strong>&lt;</strong>, <strong>&gt;</strong> ou <strong>=</strong> ?</>, speech: 'Compare les deux nombres : plus petit que, plus grand que, ou égal ?' }
+    }
+    if (q.kind === 'masse') {
+      if (q.ask === 'comparer') {
+        const [a, b] = q.pair!.map(i => q.items[i])
+        return { text: <>On n'a jamais pesé la <strong style={{ color: a.color }}>{a.name}</strong> avec la <strong style={{ color: b.color }}>{b.name}</strong>. Laquelle est la plus lourde ?</>, speech: `Regarde les balances. On n'a jamais pesé ${billeName(a)} avec ${billeName(b)}. Laquelle est la plus lourde ?` }
+      }
+      const w = q.ask === 'lourd' ? 'lourde' : 'légère'
+      return { text: <>Regarde les balances. Quelle balle est la plus <strong>{w}</strong> ?</>, speech: `Regarde les balances. Quelle balle est la plus ${w} ?` }
+    }
+    if (q.kind === 'probleme')
+      return { text: <>Lis le problème et trouve la réponse.</>, speech: `${q.text} ${q.ask}` }
+    if (q.kind === 'formes') {
+      if (q.variant === 'classer') return { text: <>Est-ce un carré, un rectangle, ou ni l'un ni l'autre ?</>, speech: "Est-ce un carré, un rectangle, ou ni l'un ni l'autre ?" }
+      if (q.variant === 'touche-carres') return { text: <>Touche tous les <strong>carrés</strong>.</>, speech: 'Touche tous les carrés, puis appuie sur « C’est bon ».' }
+      if (q.variant === 'compter') return { text: <>Combien de bords <strong>{q.count === 'droits' ? 'droits' : 'courbes'}</strong> a cette forme ?</>, speech: `Combien de bords ${q.count} a cette forme ?` }
+      if (q.variant === 'trier') return q.trier === 'courbe'
+        ? { text: <>Touche les formes qui ont <strong>au moins un bord courbe</strong>.</>, speech: 'Touche les formes qui ont au moins un bord courbe.' }
+        : { text: <>Touche les formes qui n'ont <strong>que des bords droits</strong>.</>, speech: "Touche les formes qui n'ont que des bords droits." }
+      return { text: <>Trouve l'<strong>intrus</strong> : la forme qui ne va pas avec les autres.</>, speech: "Trouve l'intrus : la forme qui ne va pas avec les autres. Puis choisis le critère." }
+    }
     if (q.kind === 'suite' && q.oral) {
       const down = q.seq[1] < q.seq[0]
       return { text: <>Écoute bien la consigne 🔊 et écris les nombres.</>, speech: `Compte de 1 en 1${down ? ' en reculant' : ''}, de ${words(q.seq[0])} jusqu'à ${words(q.seq[q.seq.length - 1])}. Écris tous les nombres.` }
@@ -156,7 +193,7 @@ export function Runner({ exercise, items, onFinished, childName, test, skill, on
 
   // Consigne orale : l'app la dit toute seule au début de chaque question.
   useEffect(() => {
-    if (phase !== 'play' || !q || !((q.kind === 'suite' && q.oral) || q.kind === 'dictee')) return
+    if (phase !== 'play' || !q || !((q.kind === 'suite' && q.oral) || q.kind === 'dictee' || q.kind === 'probleme' || (q.kind === 'nombres' && q.part === 'oral'))) return
     const t = setTimeout(() => say(prompt.speech), 450)
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -198,6 +235,21 @@ export function Runner({ exercise, items, onFinished, childName, test, skill, on
         ? (q.skill === 'lire' ? "Descends jusqu'à la lettre de la colonne, puis va à gauche jusqu'au chiffre de la ligne."
           : q.skill === 'placer' ? `Ça, c'est le nœud ${given}. Trouve d'abord la colonne (la lettre en bas), puis la ligne (le chiffre à gauche).`
           : `Ça, c'est le nœud ${given}. Pose ton doigt sur ${nodeName(q.at)} et compte les nœuds un par un.`)
+        : q.kind === 'nombres'
+        ? (q.variant === 'symbole' ? "Compare d'abord les dizaines. Si elles sont pareilles, compare les unités. La pointe montre le plus petit."
+          : q.variant === 'ranger' ? "Cherche d'abord le plus petit : regarde les dizaines."
+          : q.part === 'ecrire' ? 'Lis bien : le premier mot dit les dizaines (septante = 7 dizaines).'
+          : q.part === 'oral' ? 'Réécoute le nombre avec le haut-parleur.'
+          : 'Les dizaines, c’est le chiffre de gauche ; les unités, celui de droite.')
+        : q.kind === 'masse'
+        ? (q.ask === 'comparer' ? 'Trouve une balle qui a été pesée avec les deux. Est-elle plus lourde ou plus légère que chacune ?' : 'Le plateau qui descend porte la balle la plus lourde. Attention : la plus grosse n’est pas forcément la plus lourde !')
+        : q.kind === 'probleme'
+        ? 'Relis le problème. Est-ce qu’on en enlève, ou est-ce qu’on en ajoute ?'
+        : q.kind === 'formes'
+        ? (q.variant === 'intrus' ? (q.crit === 'convexe' || q.crit === 'creux' ? 'Regarde si une forme a un « creux », un coin qui rentre vers l’intérieur.' : 'Regarde bien ce que les autres formes ont toutes en commun.')
+          : q.variant === 'compter' ? 'Suis le contour avec ton doigt et compte chaque bord.'
+          : q.variant === 'classer' ? 'Un carré et un rectangle ont 4 angles droits. Le carré a 4 côtés pareils.'
+          : 'Regarde bien chaque forme.')
         : q.kind === 'capacite'
         ? "Regarde bien : est-ce que l'eau a débordé ? Ou est-ce que le récipient n'est pas plein ?"
         : q.kind === 'calc' && q.tip
@@ -258,6 +310,18 @@ export function Runner({ exercise, items, onFinished, childName, test, skill, on
       say(`${praise} Tu as trouvé le château mystère !`)
     } else if (q.kind === 'chateaux') {
       sub = `${q.answer.join(' + ')} = ${q.total} cubes. Tu as bien ajusté tes essais !`
+      say(praise)
+    } else if (q.kind === 'nombres') {
+      sub = explainNombres(q)
+      say(`${q.part === 'ecrire' || q.part === 'lire' || q.part === 'oral' ? words(q.n) + '. ' : ''}${praise}`)
+    } else if (q.kind === 'masse') {
+      sub = explainMasse(q)
+      say(praise)
+    } else if (q.kind === 'probleme') {
+      sub = `${problemeCalc(q)}. ${q.ask.replace('?', '').trim()} : ${q.answer}.`
+      say(`${words(q.answer)} ! ${praise}`)
+    } else if (q.kind === 'formes') {
+      sub = explainFormes(q)
       say(praise)
     } else if (q.kind === 'capacite') {
       sub = explainCapacite(q)
@@ -387,6 +451,10 @@ export function Runner({ exercise, items, onFinished, childName, test, skill, on
           {q.kind === 'capacite' && (
             <CapaciteQ key={idx} q={q} onAttempt={onAttempt} onSolved={onSolved} onNudge={() => {}} />
           )}
+          {q.kind === 'nombres' && <NombresQ key={idx} q={q} onAttempt={onAttempt} onSolved={onSolved} onNudge={() => {}} />}
+          {q.kind === 'masse' && <MasseQ key={idx} q={q} onAttempt={onAttempt} onSolved={onSolved} onNudge={() => {}} />}
+          {q.kind === 'probleme' && <ProblemeQ key={idx} q={q} onAttempt={onAttempt} onSolved={onSolved} onNudge={() => {}} />}
+          {q.kind === 'formes' && <FormesQ key={idx} q={q} onAttempt={onAttempt} onSolved={onSolved} onNudge={() => {}} />}
           {q.kind === 'paquets' && (
             <>
               <div className="hint">Entoure 10 balles avec ton doigt pour faire un paquet. Touche une balle pour l'ajouter seule.</div>

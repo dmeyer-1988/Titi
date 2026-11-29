@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Runner } from '../engine/Runner'
-import { type AlphabetConfig, type AlphaSkill, type SonConfig, type CalculConfig, type PaquetsConfig, type NoeudsConfig, type NoeudSkill, type ChateauxConfig, type MystereConfig, type CapaciteConfig, type DicteeConfig, type DicteeMode, type DrapeauxConfig, type ContinentsConfig, type CantonsConfig, type CollectionConfig, type Exercise, type ExerciseType, type SuiteConfig, type TableConfig, SKILL_LABEL } from '../engine/types'
+import { type AlphabetConfig, type AlphaSkill, type SonConfig, type CalculConfig, type PaquetsConfig, type NoeudsConfig, type NoeudSkill, type ChateauxConfig, type MystereConfig, type CapaciteConfig, type DicteeConfig, type DicteeMode, type DrapeauxConfig, type ContinentsConfig, type CantonsConfig, type NombresConfig, type NombrePart, type MasseConfig, type ProblemeConfig, type FormesConfig, type FormePart, type CollectionConfig, type Exercise, type ExerciseType, type SuiteConfig, type TableConfig, SKILL_LABEL } from '../engine/types'
 import { SUBJECTS, TYPES } from '../engine/registry'
 import { saveExercise } from '../lib/store'
 import { hasSon, isTrap } from '../engine/sons'
 import { calcTitle } from '../engine/calcul'
 import { MODE_LABEL, canMode, parseList } from '../engine/dictee'
 import { Thumb } from './Home'
+import { PART_LABEL } from '../engine/nombres'
+import { FORME_LABEL } from '../engine/formes'
 
 function Stepper({ id, label, value, min, max, step = 1, onChange, hint }: {
   id: string; label: string; value: number; min: number; max: number; step?: number; hint?: string; onChange: (n: number) => void
@@ -38,12 +40,16 @@ function Chips<T extends string | number>({ label, value, options, onChange }: {
   )
 }
 
-type AnyConfig = DrapeauxConfig | ContinentsConfig | CantonsConfig | DicteeConfig | MystereConfig | NoeudsConfig | ChateauxConfig | CapaciteConfig | PaquetsConfig | CollectionConfig | SuiteConfig | TableConfig | AlphabetConfig | SonConfig | CalculConfig
+type AnyConfig = NombresConfig | MasseConfig | ProblemeConfig | FormesConfig | DrapeauxConfig | ContinentsConfig | CantonsConfig | DicteeConfig | MystereConfig | NoeudsConfig | ChateauxConfig | CapaciteConfig | PaquetsConfig | CollectionConfig | SuiteConfig | TableConfig | AlphabetConfig | SonConfig | CalculConfig
 const family = (t: ExerciseType) => (t === 'entoure' || t === 'combien' ? 'collection' : t)
 
 function autoTitle(type: ExerciseType, c: AnyConfig) {
   if (type === 'calcul') return calcTitle(c as CalculConfig)
   if (type === 'noeuds') return 'Les nœuds'
+  if (type === 'nombres') { const k = (c as NombresConfig).parts; return k.length === 1 ? PART_LABEL[k[0]].split(' :')[0].replace("À l'oral", 'Les nombres à l’oral') : 'Les nombres' }
+  if (type === 'masse') return (c as MasseConfig).objets <= 2 ? 'La balance' : 'La balance : la plus lourde'
+  if (type === 'probleme') return 'Les problèmes'
+  if (type === 'formes') { const k = (c as FormesConfig).jeux; return k.length === 1 ? FORME_LABEL[k[0]] : 'Les formes' }
   if (type === 'chateaux') return (c as ChateauxConfig).towers === 3 ? 'Les châteaux à 3 tours' : 'Les châteaux'
   if (type === 'capacite') return 'Qui contient le plus ?'
   if (type === 'mystere') return 'Le château mystère'
@@ -104,8 +110,8 @@ export function Editor({ initial, nextPosition, onClose, onSaved }: {
 
   if (testing) return <Runner exercise={draft} test onExit={() => setTesting(false)} />
 
-  const c = config as DrapeauxConfig & ContinentsConfig & CantonsConfig & DicteeConfig & MystereConfig & NoeudsConfig & ChateauxConfig & CapaciteConfig & PaquetsConfig & CollectionConfig & SuiteConfig & TableConfig & AlphabetConfig & SonConfig & CalculConfig
-  const invalid = type === 'drapeaux' || type === 'continents' || type === 'cantons' ? false : type === 'dictee' ? parseList(c.list).length === 0 : type === 'son' ? !c.focus.some(hasSon) && !c.extra : type === 'calcul' ? !c.astuces && c.steps.length === 0 : type === 'noeuds' ? !c.skills?.length : type === 'chateaux' || type === 'capacite' || type === 'mystere' ? false : type !== 'alphabet' && c.min >= c.max
+  const c = config as MasseConfig & ProblemeConfig & DrapeauxConfig & ContinentsConfig & CantonsConfig & DicteeConfig & MystereConfig & NoeudsConfig & ChateauxConfig & CapaciteConfig & PaquetsConfig & CollectionConfig & SuiteConfig & TableConfig & AlphabetConfig & SonConfig & CalculConfig
+  const invalid = type === 'nombres' || type === 'masse' || type === 'probleme' || type === 'formes' || type === 'drapeaux' || type === 'continents' || type === 'cantons' ? false : type === 'dictee' ? parseList(c.list).length === 0 : type === 'son' ? !c.focus.some(hasSon) && !c.extra : type === 'calcul' ? !c.astuces && c.steps.length === 0 : type === 'noeuds' ? !c.skills?.length : type === 'chateaux' || type === 'capacite' || type === 'mystere' ? false : type !== 'alphabet' && c.min >= c.max
 
   return (
     <div className="editor">
@@ -118,7 +124,7 @@ export function Editor({ initial, nextPosition, onClose, onSaved }: {
         <div key={sub.id}>
           <div className="types-label">{sub.label}</div>
           <div className="types">
-            {(['entoure', 'combien', 'paquets', 'suite', 'table', 'calcul', 'noeuds', 'mystere', 'chateaux', 'capacite', 'alphabet', 'son', 'dictee', 'drapeaux', 'continents', 'cantons'] as ExerciseType[]).filter(t => TYPES[t].subject === sub.id).map(t => (
+            {(['entoure', 'combien', 'paquets', 'suite', 'table', 'calcul', 'nombres', 'probleme', 'noeuds', 'mystere', 'chateaux', 'capacite', 'masse', 'formes', 'alphabet', 'son', 'dictee', 'drapeaux', 'continents', 'cantons'] as ExerciseType[]).filter(t => TYPES[t].subject === sub.id).map(t => (
               <button key={t} className={'type-card' + (t === type ? ' on' : '')} onClick={() => changeType(t)} aria-pressed={t === type}>
                 <Thumb ex={{ ...draft, type: t, config: family(t) === family(type) ? config : TYPES[t].defaultConfig() } as Exercise} />
                 <b>{TYPES[t].label}</b>
@@ -130,7 +136,45 @@ export function Editor({ initial, nextPosition, onClose, onSaved }: {
       <p className="help">{TYPES[type].help}</p>
 
       <div className="form-grid">
-        {type === 'drapeaux' ? (
+        {type === 'nombres' ? (
+          <>
+            <div className="field wide">
+              <span className="label">Parties à travailler</span>
+              <div className="seg">
+                {(['lire', 'ecrire', 'oral', 'dizaines', 'comparer'] as NombrePart[]).map(k => {
+                  const sk = (config as NombresConfig).parts
+                  const on = sk.includes(k)
+                  return <button type="button" key={k} aria-pressed={on} disabled={on && sk.length === 1}
+                    onClick={() => upd({ parts: on ? sk.filter(x => x !== k) : [...sk, k] })}>{PART_LABEL[k]}</button>
+                })}
+              </div>
+            </div>
+            <Chips label="Nombres jusqu'à" value={c.max} onChange={v => upd({ max: v })}
+              options={[20, 50, 100].map(v => ({ v, l: String(v) }))} />
+          </>
+        ) : type === 'formes' ? (
+          <div className="field wide">
+            <span className="label">Jeux</span>
+            <div className="seg">
+              {(['carre', 'bords', 'intrus'] as FormePart[]).map(k => {
+                const sk = (config as FormesConfig).jeux
+                const on = sk.includes(k)
+                return <button type="button" key={k} aria-pressed={on} disabled={on && sk.length === 1}
+                  onClick={() => upd({ jeux: on ? sk.filter(x => x !== k) : [...sk, k] })}>{FORME_LABEL[k]}</button>
+              })}
+            </div>
+          </div>
+        ) : type === 'masse' ? (
+          <Chips label="Balles" value={c.objets} onChange={v => upd({ objets: v })}
+            options={[{ v: 2, l: '2 balles (une pesée)' }, { v: 3, l: '3 balles (comparaison indirecte)' }, { v: 4, l: '4 balles (plus dur)' }]} />
+        ) : type === 'probleme' ? (
+          <>
+            <Chips label="Nombres jusqu'à" value={c.max} onChange={v => upd({ max: v })}
+              options={[10, 20, 50, 100].map(v => ({ v, l: String(v) }))} />
+            <Chips label="Le calcul" value={c.choisir ? 1 : 0} onChange={v => upd({ choisir: v === 1 })}
+              options={[{ v: 1, l: "L'enfant choisit d'abord + ou −" }, { v: 0, l: 'Directement la réponse' }]} />
+          </>
+        ) : type === 'drapeaux' ? (
           <>
             <Chips label="Pays" value={c.niveau} onChange={v => upd({ niveau: v })}
               options={[{ v: 'facile', l: 'Faciles (42 pays connus)' }, { v: 'europe', l: 'Europe' }, { v: 'monde', l: 'Le monde entier' }]} />

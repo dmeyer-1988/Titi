@@ -5,6 +5,10 @@ import type { MystereQuestion } from './mystere'
 import type { NoeudsQuestion } from './noeuds'
 import type { ChateauxQuestion } from './chateaux'
 import type { CapaciteQuestion } from './capacite'
+import type { NombresQuestion } from './nombres'
+import type { MasseQuestion } from './masse'
+import type { ProblemeQuestion } from './probleme'
+import type { FormesQuestion } from './formes'
 import type { PaquetsQuestion } from './paquets'
 import type { CalcQuestion } from './calcul'
 import type { AlphaQuestion } from './alphabet'
@@ -39,6 +43,6 @@ export interface SonQuestion {
   kind: 'son'
   word: string
 }
-export type Question = DrapeauQuestion | ContinentQuestion | CantonQuestion | DicteeQuestion | MystereQuestion | NoeudsQuestion | ChateauxQuestion | CapaciteQuestion | CollectionQuestion | SuiteQuestion | TableQuestion | AlphaQuestion | SonQuestion | CalcQuestion | PaquetsQuestion
+export type Question = NombresQuestion | MasseQuestion | ProblemeQuestion | FormesQuestion | DrapeauQuestion | ContinentQuestion | CantonQuestion | DicteeQuestion | MystereQuestion | NoeudsQuestion | ChateauxQuestion | CapaciteQuestion | CollectionQuestion | SuiteQuestion | TableQuestion | AlphaQuestion | SonQuestion | CalcQuestion | PaquetsQuestion
 
 export { makeRound, cellKey, cellValue, shuffle } from './registry'

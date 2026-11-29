@@ -175,6 +175,41 @@ export interface CantonsConfig {
   questions: number
 }
 
+/** « Les nombres » : lettres ↔ chiffres, à l'oral, dizaines et unités, comparer. */
+export type NombrePart = 'lire' | 'ecrire' | 'oral' | 'dizaines' | 'comparer'
+export interface NombresConfig {
+  parts: NombrePart[]
+  /** plus grand nombre (20, 50 ou 100) */
+  max: number
+  revision?: boolean
+  questions: number
+}
+
+/** « La balance » : comparer des masses directement (2 balles) ou indirectement (3 ou 4 balles). */
+export interface MasseConfig {
+  objets: number
+  revision?: boolean
+  questions: number
+}
+
+/** « Les problèmes » : petits problèmes de soustraction. */
+export interface ProblemeConfig {
+  /** plus grand nombre du problème */
+  max: number
+  /** l'enfant choisit d'abord le bon calcul (+ ou −) */
+  choisir: boolean
+  revision?: boolean
+  questions: number
+}
+
+/** « Les formes » : carré et rectangle, bords droits et courbes, les intrus. */
+export type FormePart = 'carre' | 'bords' | 'intrus'
+export interface FormesConfig {
+  jeux: FormePart[]
+  revision?: boolean
+  questions: number
+}
+
 /** Associe chaque type à sa config : avec Exercise, la paire (type, config) est garantie. */
 export interface ConfigFor {
   entoure: CollectionConfig
@@ -187,6 +222,10 @@ export interface ConfigFor {
   chateaux: ChateauxConfig
   mystere: MystereConfig
   capacite: CapaciteConfig
+  nombres: NombresConfig
+  masse: MasseConfig
+  probleme: ProblemeConfig
+  formes: FormesConfig
   alphabet: AlphabetConfig
   son: SonConfig
   dictee: DicteeConfig

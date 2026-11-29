@@ -319,3 +319,89 @@ describe('calculs jusqu’à N', () => {
     }
   })
 })
+
+describe('test du 11 décembre', () => {
+  it('nombres : réponses cohérentes, 4 écritures différentes dont la bonne', () => {
+    for (let i = 0; i < 100; i++) {
+      for (const q of makeRound(mk('nombres'))) {
+        if (q.kind !== 'nombres') throw new Error(q.kind)
+        expect(q.n).toBeGreaterThanOrEqual(1)
+        expect(q.n).toBeLessThanOrEqual(100)
+        if (q.part === 'ecrire') { expect(new Set(q.options).size).toBe(q.options!.length); expect(q.options).toContain(words(q.n)); expect(q.options!.length).toBeGreaterThanOrEqual(3) }
+        if (q.variant === 'compose') expect(q.d! * 10 + q.u!).toBe(q.n)
+        if (q.variant === 'ranger') expect(new Set(q.list).size).toBe(4)
+      }
+    }
+    expect(words(74)).toBe('septante-quatre')
+    expect(words(81)).toBe('huitante-et-un')
+  })
+  it('balance : une pesée par paire voisine, la réponse est bien la plus lourde / légère', () => {
+    for (const objets of [2, 3, 4]) for (let i = 0; i < 100; i++) {
+      for (const q of makeRound(mk('masse', { objets, questions: 5 }))) {
+        if (q.kind !== 'masse') throw new Error(q.kind)
+        expect(q.pesees).toHaveLength(objets - 1)
+        if (q.ask === 'comparer') {
+          const [a, b] = q.pair!
+          // jamais pesées ensemble : il faut passer par une autre balle
+          expect(q.pesees.some(p => (p.left === a && p.right === b) || (p.left === b && p.right === a))).toBe(false)
+        }
+      }
+    }
+  })
+  it('problèmes : soustraction juste et positive', () => {
+    for (let i = 0; i < 300; i++) {
+      for (const q of makeRound(mk('probleme', { max: 20, choisir: true, questions: 5 }))) {
+        if (q.kind !== 'probleme') throw new Error(q.kind)
+        expect(q.a - q.b).toBe(q.answer)
+        expect(q.answer).toBeGreaterThan(0)
+        expect(q.a).toBeLessThanOrEqual(20)
+      }
+    }
+  })
+})
+
+import { CRITERIA, forme, intrusQuestion, type CritId } from './formes'
+describe('formes', () => {
+  it('propriétés des formes de base', () => {
+    const f = (id: string) => forme(id, { rot: 0.7 })
+    expect(f('carre').quad).toBe('carre')
+    expect(forme('carre', { rot: Math.PI / 4 }).quad).toBe('carre')
+    expect(f('rectangle').quad).toBe('rectangle')
+    expect(f('losange').quad).toBe('autre')
+    expect(f('losange').rightAngle).toBe(false)
+    expect(f('etoile').convex).toBe(false)
+    expect(f('L').convex).toBe(false)
+    expect(f('L').rightAngle).toBe(true)
+    expect(f('hexagone').convex).toBe(true)
+    expect(f('cercle').curved).toBe(1)
+    expect(f('cercle').straight).toBe(0)
+    expect(f('demiCercle').straight).toBe(1)
+    expect(f('demiCercle').curved).toBe(1)
+    expect(f('demiCercle').convex).toBe(true)
+    expect(f('quartCercle').straight).toBe(2)
+    expect(f('quartCercle').rightAngle).toBe(true)
+    expect(f('stade').curved).toBe(2)
+    expect(f('lune').convex).toBe(false)
+    expect(f('pentagone').sides).toBe(5)
+    expect(f('triangleRect').rightAngle).toBe(true)
+  })
+  it('intrus : un seul intrus et un seul bon critère parmi les propositions', () => {
+    for (let i = 0; i < 300; i++) {
+      const q = intrusQuestion()
+      const group = q.shapes.filter((_, k) => k !== q.intrus)
+      const odd = q.shapes[q.intrus!]
+      expect(group.every(CRITERIA[q.crit!].test)).toBe(true)
+      expect(CRITERIA[q.crit!].test(odd)).toBe(false)
+      expect(q.options).toContain(q.crit)
+      for (const o of q.options! as CritId[]) if (o !== q.crit) expect(group.every(CRITERIA[o].test) && !CRITERIA[o].test(odd)).toBe(false)
+    }
+  })
+  it('chaque partie de formes se génère', () => {
+    for (let i = 0; i < 50; i++) {
+      for (const q of makeRound(mk('formes'))) {
+        if (q.kind !== 'formes') throw new Error(q.kind)
+        expect(q.shapes.length).toBeGreaterThan(0)
+      }
+    }
+  })
+})

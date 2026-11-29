@@ -43,6 +43,36 @@ export function Thumb({ ex }: { ex: Exercise }) {
       </div>
     )
   }
+  if (ex.type === 'nombres') {
+    return <div className="thumb nb-thumb" aria-hidden="true"><span className="w">septante-quatre</span><span className="eq">= 74</span></div>
+  }
+  if (ex.type === 'probleme') {
+    return <div className="thumb calc-thumb" aria-hidden="true"><span>12</span><i>−</i><span>5</span><i>=</i><span className="q">?</span></div>
+  }
+  if (ex.type === 'masse') {
+    return (
+      <div className="thumb cap-thumb" aria-hidden="true">
+        <svg viewBox="0 0 96 70">
+          <path d="M44 66 L52 66 L49 20 L47 20 Z" fill="#5E6B7A" />
+          <line x1="14" y1="28" x2="82" y2="14" stroke="#24303F" strokeWidth="4" strokeLinecap="round" />
+          <circle cx="16" cy="38" r="9" fill="#D6453A" /><path d="M2 46 Q16 52 30 46 Z" fill="#C9D3DC" />
+          <circle cx="80" cy="20" r="12" fill="#2D6A9F" /><path d="M66 32 Q80 38 94 32 Z" fill="#C9D3DC" />
+        </svg>
+      </div>
+    )
+  }
+  if (ex.type === 'formes') {
+    return (
+      <div className="thumb cap-thumb" aria-hidden="true">
+        <svg viewBox="0 0 96 70">
+          <rect x="6" y="20" width="26" height="26" fill="#4A8FC7" />
+          <path d="M40 46 A13 13 0 0 1 66 46 Z" fill="#4A8FC7" />
+          <path d="M80 12 L84 26 L94 30 L84 34 L80 48 L76 34 L66 30 L76 26 Z" fill="#4A8FC7" />
+          <ellipse cx="80" cy="30" rx="17" ry="22" fill="none" stroke="#D6453A" strokeWidth="2.5" />
+        </svg>
+      </div>
+    )
+  }
   if (ex.type === 'capacite') {
     return (
       <div className="thumb cap-thumb" aria-hidden="true">

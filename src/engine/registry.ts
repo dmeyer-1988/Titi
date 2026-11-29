@@ -10,6 +10,10 @@ import { nodeName, noeudsQuestion, noeudsSkills } from './noeuds'
 import { chateauxQuestion } from './chateaux'
 import { castleKey, mystereQuestion } from './mystere'
 import { capaciteQuestion } from './capacite'
+import { nombreParts, nombresKey, nombresQuestion } from './nombres'
+import { masseQuestion } from './masse'
+import { problemeQuestion } from './probleme'
+import { formeParts, formesKey, formesQuestion } from './formes'
 import { alphaKey, alphaQuestion, alphaSkills } from './alphabet'
 import { DICTEE_LISTE5, dicteeRound } from './dictee'
 import { cantonsOf, cantonsRound, continentsRound, drapeauxRound } from './geo'
@@ -52,6 +56,10 @@ function key(q: Question) {
   if (q.kind === 'chateaux') return 'h' + q.answer.join(',') + q.rule
   if (q.kind === 'mystere') return 'm' + castleKey(q.secret)
   if (q.kind === 'capacite') return 'v' + Math.random()
+  if (q.kind === 'nombres') return nombresKey(q)
+  if (q.kind === 'formes') return formesKey(q)
+  if (q.kind === 'masse') return 'w' + Math.random()
+  if (q.kind === 'probleme') return 'q' + q.a + '-' + q.b + q.genre
   if (q.kind === 'table') return 't' + q.rows.join(',') + '|' + q.cols.join(',')
   return 's' + q.seq.join(',') + '|' + q.blanks.join(',')
 }
@@ -268,6 +276,38 @@ export const TYPES: { [K in ExerciseType]: TypeDef<K> } = {
     help: "Comparaison directe : on remplit un récipient et on le verse dans l'autre. S'il déborde, le premier contient plus ; s'il n'est pas plein, il contient moins. Les récipients ont des formes trompeuses (haut et fin, bas et large).",
     defaultConfig: () => ({ compare: 'mix', questions: 6 }),
     make: (cfg) => uniqueRound(clamp(cfg.questions ?? 10, 1, 20), () => capaciteQuestion(cfg)),
+  },
+  nombres: {
+    subject: 'maths', label: 'Les nombres', min: 3,
+    help: "Passer du mot-nombre à l'écriture en chiffres et inversement (lire « quarante-sept » → 47, choisir comment s'écrit 74, écouter un nombre et l'écrire), décomposer en dizaines et unités (47 = 4 dizaines et 7 unités), comparer avec <, > ou = et ranger des nombres. Les nombres en lettres sont ceux de Suisse romande : septante, huitante, nonante.",
+    defaultConfig: () => ({ parts: ['lire', 'ecrire', 'oral', 'dizaines', 'comparer'], max: 100, questions: 10 }),
+    make: (cfg) => {
+      const n = clamp(cfg.questions ?? 10, 3, 20)
+      const order = rotating(n, shuffle(nombreParts(cfg)))
+      return uniqueRound(n, i => nombresQuestion(order[i], cfg))
+    },
+  },
+  probleme: {
+    subject: 'maths', label: 'Les problèmes', min: 3,
+    help: "Petits problèmes de soustraction, lus à voix haute : il en reste combien, combien de plus, combien sont bleus, combien en a-t-il perdu. En option, l'enfant choisit d'abord le bon calcul (+ ou −) avant de répondre.",
+    defaultConfig: () => ({ max: 20, choisir: true, questions: 6 }),
+    make: (cfg) => uniqueRound(clamp(cfg.questions ?? 10, 3, 20), () => problemeQuestion(cfg)),
+  },
+  masse: {
+    subject: 'maths', label: 'La balance', min: 3,
+    help: "Comparer des masses avec une balance. Avec 2 balles : laquelle est la plus lourde ? Avec 3 ou 4 balles (comparaison indirecte) : on ne voit que quelques pesées, il faut en déduire la plus lourde, la plus légère, ou comparer deux balles qui n'ont jamais été pesées ensemble. La taille des balles ne dit rien de leur masse.",
+    defaultConfig: () => ({ objets: 3, questions: 6 }),
+    make: (cfg) => uniqueRound(clamp(cfg.questions ?? 10, 3, 20), () => masseQuestion(cfg)),
+  },
+  formes: {
+    subject: 'maths', label: 'Les formes', min: 3,
+    help: "Reconnaître le carré et le rectangle (même tournés, avec le piège du losange), repérer les bords droits et les bords courbes, et « Les intrus » comme sur la fiche : trouver la forme qui ne va pas avec les autres, puis choisir le critère (convexes, au moins un angle droit, 4 côtés…).",
+    defaultConfig: () => ({ jeux: ['carre', 'bords', 'intrus'], questions: 9 }),
+    make: (cfg) => {
+      const n = clamp(cfg.questions ?? 9, 3, 20)
+      const order = rotating(n, shuffle(formeParts(cfg)))
+      return uniqueRound(n, i => formesQuestion(order[i]))
+    },
   },
   alphabet: {
     subject: 'francais', label: "L'alphabet", min: 3,

@@ -123,6 +123,18 @@ function describe(ex: Exercise) {
     const L: Record<string, string> = { lire: 'lire', placer: 'placer', bouger: 'déplacer' }
     return `quadrillage ${k.size} × ${k.size}, ${k.skills.map(x => L[x]).join(', ')}${rev}`
   }
+  if (ex.type === 'nombres') {
+    const k = ex.config as unknown as { parts: string[]; max: number }
+    const L: Record<string, string> = { lire: 'lire', ecrire: 'écrire', oral: 'oral', dizaines: 'dizaines/unités', comparer: 'comparer' }
+    return `${k.parts.map(x => L[x]).join(', ')}, jusqu'à ${k.max}${rev}`
+  }
+  if (ex.type === 'masse') return `${c.objets} balles${Number(c.objets) > 2 ? ' (comparaison indirecte)' : ''}${rev}`
+  if (ex.type === 'probleme') return `soustractions jusqu'à ${c.max}${c.choisir ? ", choisir le calcul" : ''}${rev}`
+  if (ex.type === 'formes') {
+    const k = ex.config as unknown as { jeux: string[] }
+    const L: Record<string, string> = { carre: 'carré/rectangle', bords: 'bords droits/courbes', intrus: 'intrus' }
+    return `${k.jeux.map(x => L[x]).join(', ')}${rev}`
+  }
   if (ex.type === 'chateaux') return `${c.towers} tours, jusqu'à ${c.maxTotal} cubes${rev}`
   if (ex.type === 'mystere') return `${c.aide ? 'avec' : 'sans'} aide, ${c.strict ? 'un critère à la fois' : 'changements libres'}${rev}`
   if (ex.type === 'capacite') return `${c.compare === 'verser' ? "l'enfant verse" : c.compare === 'lire' ? 'résultat montré' : 'verser ou lire le résultat'}${rev}`
