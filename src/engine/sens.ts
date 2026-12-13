@@ -98,7 +98,7 @@ function shuffle<T>(a: T[]): T[] {
   return a
 }
 
-export const sensParts = (c: SensConfig): SensPart[] => (c.themes?.length ? c.themes : ['organes', 'oeil', 'oreille', 'role', 'illusion', 'sons'])
+export const sensParts = (c: SensConfig): SensPart[] => (c.themes?.length ? c.themes : ['organes', 'oeil', 'oreille', 'role', 'illusion'])
 
 /** Un tirage sans répéter les questions du quiz dans une même partie. */
 export function sensRound(c: SensConfig, n: number): SensQuestion[] {
