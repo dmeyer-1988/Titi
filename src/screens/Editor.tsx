@@ -9,7 +9,7 @@ import { MODE_LABEL, canMode, parseList } from '../engine/dictee'
 import { Thumb } from './Home'
 import { PART_LABEL } from '../engine/nombres'
 import { FORME_LABEL } from '../engine/formes'
-import { SENS_LABEL } from '../engine/sens'
+import { SENS_LABEL, SENS_ORDER } from '../engine/sens'
 
 function Stepper({ id, label, value, min, max, step = 1, onChange, hint }: {
   id: string; label: string; value: number; min: number; max: number; step?: number; hint?: string; onChange: (n: number) => void
@@ -143,7 +143,7 @@ export function Editor({ initial, nextPosition, onClose, onSaved }: {
             <div className="field wide">
               <span className="label">Thèmes</span>
               <div className="seg">
-                {(['organes', 'oeil', 'oreille', 'role', 'illusion', 'sons'] as SensPart[]).map(k => {
+                {([...SENS_ORDER, 'role', 'sons'] as SensPart[]).map(k => {
                   const sk = (config as SensConfig).themes
                   const on = sk.includes(k)
                   return <button type="button" key={k} aria-pressed={on} disabled={on && sk.length === 1}

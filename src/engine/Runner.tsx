@@ -19,7 +19,7 @@ import { MasseQ } from './MasseQ'
 import { ProblemeQ } from './ProblemeQ'
 import { FormesQ } from './FormesQ'
 import { SensQ } from './SensQ'
-import { PART_NAME, SENS_LABEL, explainSens, organesPrompt } from './sens'
+import { PART_NAME, explainSens, organesPrompt } from './sens'
 import { explainNombres } from './nombres'
 import { billeName, explainMasse } from './masse'
 import { problemeCalc } from './probleme'
@@ -144,9 +144,11 @@ export function Runner({ exercise, items, onFinished, childName, test, skill, on
         : { text: <>Qui contient le plus ?</>, speech: `On a rempli le ${q.a.name} jusqu'en haut, puis on l'a versé dans le ${q.b.name}. Lequel contient le plus ?` }
     if (q.kind === 'sens') {
       if (q.part === 'organes') { const t = organesPrompt(q); return { text: <>{t}</>, speech: t } }
-      if (q.part === 'role') return { text: <>{SENS_LABEL.role}</>, speech: q.item.q }
-      if (q.part === 'oeil' || q.part === 'oreille') {
+      if (q.part === 'role') return { text: <>Choisis la bonne réponse.</>, speech: q.item.q }
+      if (q.part === 'visage') return { text: <>{q.ask}</>, speech: q.ask }
+      if (q.part === 'oeil' || q.part === 'oreille' || q.part === 'nez') {
         const n = PART_NAME[q.target]
+        if (q.ask && q.mode === 'toucher') return { text: <>{q.ask}</>, speech: q.ask }
         if (q.mode === 'toucher') return { text: <>Touche <strong>{n}</strong>.</>, speech: `Touche ${n}.` }
         if (q.mode === 'nommer') return { text: <>Comment s'appelle cette partie ?</>, speech: "Regarde la flèche. Comment s'appelle cette partie ?" }
         return { text: <>Écris le nom de cette partie.</>, speech: 'Regarde la flèche, et écris le nom de cette partie.' }
@@ -255,7 +257,8 @@ export function Runner({ exercise, items, onFinished, childName, test, skill, on
         : q.kind === 'sens'
         ? (q.part === 'illusion' ? 'Regarde les traits pointillés : ils montrent la vraie taille.'
           : q.part === 'sons' ? 'Réécoute les deux sons, un après l’autre.'
-          : q.part === 'oeil' || q.part === 'oreille' ? (q.mode === 'ecrire' ? 'Vérifie chaque lettre, et les accents.' : 'Regarde bien le dessin.')
+          : q.part === 'visage' ? 'Les yeux pour voir, le nez pour sentir, les oreilles pour entendre.'
+          : q.part === 'oeil' || q.part === 'oreille' || q.part === 'nez' ? (q.mode === 'ecrire' ? 'Vérifie chaque lettre, et les accents.' : 'Regarde bien le dessin.')
           : 'Relis bien chaque réponse.')
         : q.kind === 'nombres'
         ? (q.variant === 'symbole' ? "Compare d'abord les dizaines. Si elles sont pareilles, compare les unités. La pointe montre le plus petit."

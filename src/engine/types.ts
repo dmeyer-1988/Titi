@@ -211,7 +211,7 @@ export interface FormesConfig {
 }
 
 /** « Les sens » : la vue, l'odorat, l'ouïe. */
-export type SensPart = 'organes' | 'oeil' | 'oreille' | 'role' | 'illusion' | 'sons'
+export type SensPart = 'organes' | 'oeil' | 'roleOeil' | 'illusion' | 'nez' | 'oreille' | 'os' | 'role' | 'sons'
 export interface SensConfig {
   themes: SensPart[]
   /** écrire le nom des parties au clavier (paupière, pupille, tympan…) */

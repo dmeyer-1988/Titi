@@ -406,17 +406,18 @@ describe('formes', () => {
   })
 })
 
-import { QUIZ, sameWord } from './sens'
+import { PART_NAME, PART_WORD, QUIZ, sensRound, sameWord } from './sens'
 describe('les sens', () => {
   it('chaque partie se génère et reste juste', () => {
     for (let i = 0; i < 60; i++) {
-      const round = makeRound(mk('sens', { themes: ['organes', 'oeil', 'oreille', 'role', 'illusion', 'sons'], ecrire: true, questions: 18 }))
-      expect(round.length).toBe(18)
+      const round = makeRound(mk('sens', { themes: ['organes', 'oeil', 'roleOeil', 'illusion', 'nez', 'oreille', 'os', 'role', 'sons'], ecrire: true, questions: 27 }))
+      expect(round.length).toBe(27)
       for (const q of round) {
         if (q.kind !== 'sens') throw new Error(q.kind)
         if (q.part === 'organes') { expect(q.options).toContain(q.answer); expect(new Set(q.options).size).toBe(4) }
         if (q.part === 'role') { expect(q.options).toContain(q.item.good); expect(q.options).toHaveLength(3) }
-        if ((q.part === 'oeil' || q.part === 'oreille') && q.mode === 'nommer') expect(new Set(q.options).size).toBe(4)
+        if ((q.part === 'oeil' || q.part === 'oreille' || q.part === 'nez') && q.mode === 'nommer') { expect(new Set(q.options).size).toBe(4); expect(q.options).toContain(PART_NAME[q.target]) }
+        if ((q.part === 'oeil' || q.part === 'oreille' || q.part === 'nez') && q.mode === 'ecrire') expect(PART_WORD[q.target]).toBeTruthy()
         if (q.part === 'sons') {
           const [a, b] = q.tones, w = q.answer === 0 ? a : b, o = q.answer === 0 ? b : a
           if (q.prop === 'aigu') expect(w.freq).toBeGreaterThan(o.freq)
@@ -438,5 +439,30 @@ describe('les sens', () => {
     expect(sameWord('paupiere', 'paupière')).toBe(false)
     expect(sameWord(' Tympan ', 'tympan')).toBe(true)
     expect(sameWord("l'iris", 'iris')).toBe(true)
+  })
+})
+
+describe('les sens, un exercice par ligne', () => {
+  it('chaque thème ne pose que ses propres questions', () => {
+    for (let i = 0; i < 40; i++) {
+      for (const q of sensRound({ themes: ['os'], ecrire: true, questions: 8 }, 8)) {
+        if (q.part === 'role') expect(q.item.topic).toBe('os')
+        else expect(q.part === 'oreille' && q.target).toBe('etrier')
+      }
+      for (const q of sensRound({ themes: ['nez'], ecrire: true, questions: 8 }, 8)) {
+        if (q.part === 'role') expect(q.item.topic).toBe('nez')
+        else expect(q.part === 'nez' && q.target).toBe('narines')
+      }
+      for (const q of sensRound({ themes: ['roleOeil'], ecrire: true, questions: 8 }, 8)) {
+        if (q.part === 'role') expect(q.item.topic).toBe('oeil')
+        else expect(q.part).toBe('oeil')
+      }
+      for (const q of sensRound({ themes: ['oreille'], ecrire: true, questions: 8 }, 8)) {
+        if (q.part !== 'oreille') throw new Error(q.part)
+        expect(['tympan', 'pavillon', 'lobe']).toContain(q.target)
+      }
+      for (const q of sensRound({ themes: ['organes'], ecrire: true, questions: 8 }, 8)) expect(['organes', 'visage']).toContain(q.part)
+      for (const q of sensRound({ themes: ['illusion'], ecrire: true, questions: 8 }, 8)) if (q.part === 'role') expect(q.item.topic).toBe('illusion')
+    }
   })
 })

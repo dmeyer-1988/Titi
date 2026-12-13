@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { QProps } from './EntoureQ'
-import { PART_NAME, PART_WORD, SON_WORD, sameWord, type BodyPart, type OeilPart, type OreillePart, type SensQuestion } from './sens'
+import { PART_NAME, PART_WORD, SON_WORD, sameWord, type BodyPart, type NezPart, type OeilPart, type OreillePart, type SensQuestion, type VisagePart } from './sens'
 import { Keyboard } from './DicteeQ'
 import { playTone } from './audio'
 
@@ -19,7 +19,8 @@ export function SensQ({ q, onAttempt, onSolved }: QProps<SensQuestion>) {
   switch (q.part) {
     case 'organes': return <Organes q={q} {...p} />
     case 'role': return <Role q={q} {...p} />
-    case 'oeil': case 'oreille': return <Parts q={q} {...p} />
+    case 'oeil': case 'oreille': case 'nez': return <Parts q={q} {...p} />
+    case 'visage': return <Visage q={q} {...p} />
     case 'illusion': return <Illusion q={q} {...p} />
     case 'sons': return <Sons q={q} {...p} />
   }
@@ -70,8 +71,10 @@ function Role({ q, done, finish }: Sub & { q: Q<'role'> }) {
 interface Pt { x: number; y: number }
 const EYE_POINT: Record<OeilPart, Pt> = { paupiere: { x: 200, y: 50 }, cils: { x: 112, y: 86 }, iris: { x: 240, y: 142 }, pupille: { x: 200, y: 124 } }
 const EYE_LABEL: Record<OeilPart, Pt> = { paupiere: { x: 340, y: 26 }, cils: { x: 36, y: 34 }, iris: { x: 360, y: 222 }, pupille: { x: 52, y: 222 } }
-const EAR_POINT: Record<OreillePart, Pt> = { pavillon: { x: 52, y: 110 }, lobe: { x: 98, y: 246 }, conduit: { x: 182, y: 156 }, tympan: { x: 255, y: 160 }, osselets: { x: 288, y: 140 }, cochlee: { x: 362, y: 178 } }
-const EAR_LABEL: Record<OreillePart, Pt> = { pavillon: { x: 30, y: 28 }, lobe: { x: 40, y: 282 }, conduit: { x: 182, y: 272 }, tympan: { x: 236, y: 30 }, osselets: { x: 330, y: 30 }, cochlee: { x: 432, y: 276 } }
+const EAR_POINT: Record<OreillePart, Pt> = { pavillon: { x: 52, y: 110 }, lobe: { x: 98, y: 246 }, conduit: { x: 182, y: 156 }, tympan: { x: 255, y: 160 }, osselets: { x: 288, y: 140 }, cochlee: { x: 362, y: 178 }, marteau: { x: 268, y: 126 }, enclume: { x: 292, y: 124 }, etrier: { x: 318, y: 156 } }
+const EAR_LABEL: Record<OreillePart, Pt> = { pavillon: { x: 30, y: 28 }, lobe: { x: 40, y: 282 }, conduit: { x: 182, y: 272 }, tympan: { x: 236, y: 30 }, osselets: { x: 330, y: 30 }, cochlee: { x: 432, y: 276 }, marteau: { x: 250, y: 30 }, enclume: { x: 330, y: 30 }, etrier: { x: 300, y: 276 } }
+const NEZ_POINT: Record<NezPart, Pt> = { narines: { x: 226, y: 182 }, boutNez: { x: 200, y: 118 }, bouche: { x: 200, y: 238 }, joue: { x: 80, y: 172 } }
+const NEZ_LABEL: Record<NezPart, Pt> = { narines: { x: 340, y: 236 }, boutNez: { x: 330, y: 40 }, bouche: { x: 60, y: 236 }, joue: { x: 60, y: 40 } }
 
 function Arrow({ from, to }: { from: Pt; to: Pt }) {
   const dx = to.x - from.x, dy = to.y - from.y, l = Math.hypot(dx, dy)
@@ -160,11 +163,19 @@ export function EarSvg({ onTap, lit, arrow, wrong }: { onTap?: (p: BodyPart | 't
       <path className={'part tympan' + hl('tympan')} d="M250 130 C258 146 260 164 258 182" fill="none" stroke="#7A3E2C" strokeWidth={6} strokeLinecap="round" pointerEvents="none" />
       <path className="hit" d="M250 130 C258 146 260 164 258 182" fill="none" stroke="transparent" strokeWidth={22} onClick={tap('tympan')} />
       {/* osselets : marteau, enclume, étrier */}
-      <g className={'part osselets' + hl('osselets')} fill="#FBF6EE" stroke="#8A7B66" strokeWidth={2} onClick={tap('osselets')}>
-        <path d="M262 120 C268 110 280 112 280 122 C280 130 272 132 270 140 L264 156 L259 154 L264 138 C258 134 258 126 262 120 Z" />
-        <path d="M282 118 C292 110 304 116 302 128 C300 136 296 140 298 152 L292 152 C290 142 284 136 282 128 Z" />
-        <path d="M300 152 L316 146 L320 160 L312 166 L304 162 Z" />
-        <circle cx={288} cy={140} r={28} fill="transparent" stroke="none" />
+      <g fill="#FBF6EE" stroke="#8A7B66" strokeWidth={2}>
+        <g className={'part' + hl('osselets') + hl('marteau')} onClick={tap('marteau')}>
+          <path d="M262 120 C268 110 280 112 280 122 C280 130 272 132 270 140 L264 156 L259 154 L264 138 C258 134 258 126 262 120 Z" />
+          <circle cx={268} cy={132} r={14} fill="transparent" stroke="none" />
+        </g>
+        <g className={'part' + hl('osselets') + hl('enclume')} onClick={tap('enclume')}>
+          <path d="M282 118 C292 110 304 116 302 128 C300 136 296 140 298 152 L292 152 C290 142 284 136 282 128 Z" />
+          <circle cx={292} cy={128} r={13} fill="transparent" stroke="none" />
+        </g>
+        <g className={'part' + hl('osselets') + hl('etrier')} onClick={tap('etrier')}>
+          <path fillRule="evenodd" d="M300 152 L326 139 L331 169 L300 158 Z M309 153 L322 147 L325 161 Z" />
+          <circle cx={316} cy={154} r={18} fill="transparent" stroke="none" />
+        </g>
       </g>
       {/* cochlée et canaux */}
       <path d="M326 140 C320 104 352 92 362 116 C368 132 352 140 342 136" fill="none" stroke="#B59C88" strokeWidth={7} strokeLinecap="round" pointerEvents="none" />
@@ -178,19 +189,100 @@ export function EarSvg({ onTap, lit, arrow, wrong }: { onTap?: (p: BodyPart | 't
   )
 }
 
-const OTHER_NAME: Record<string, string> = { blanc: 'le blanc de l’œil', tete: 'l’intérieur de la tête' }
+const OTHER_NAME: Record<string, string> = { blanc: 'le blanc de l’œil', tete: 'l’intérieur de la tête', fond: 'la peau du visage' }
 
-function Parts({ q, done, finish }: Sub & { q: Q<'oeil' | 'oreille'> }) {
+/** Le nez vu de face : les narines, le bout du nez, la bouche, les joues. */
+export function NoseSvg({ onTap, lit, arrow, wrong }: { onTap?: (p: BodyPart | 'fond') => void; lit?: BodyPart; arrow?: NezPart; wrong?: string }) {
+  const tap = (p: BodyPart | 'fond') => () => onTap?.(p)
+  const hl = (p: BodyPart) => (lit === p ? ' lit' : '') + (wrong === p ? ' miss' : '')
+  const hairs = (cx: number) => [-6, -2, 2, 6].map(d => `M${cx + d} ${186} l${d * 0.3} -7`).join(' ')
+  return (
+    <svg className="body-svg" viewBox="0 0 400 260" role="img" aria-label="Un nez">
+      <rect className="part" x="4" y="4" width="392" height="252" rx="26" fill="#F3D9C4" onClick={tap('fond')} />
+      <path d="M110 34 Q140 18 170 34 Q140 46 110 34 Z M230 34 Q260 18 290 34 Q260 46 230 34 Z" fill="#fff" stroke="#B88B70" strokeWidth={2} pointerEvents="none" />
+      <circle cx={140} cy={33} r={7} fill="#5B7A3A" pointerEvents="none" /><circle cx={260} cy={33} r={7} fill="#5B7A3A" pointerEvents="none" />
+      <ellipse className={'part' + hl('joue')} cx={80} cy={172} rx={42} ry={30} fill="#F2B9A6" opacity={0.8} onClick={tap('joue')} />
+      <ellipse className={'part' + hl('joue')} cx={320} cy={172} rx={42} ry={30} fill="#F2B9A6" opacity={0.8} onClick={tap('joue')} />
+      <path className={'part' + hl('boutNez')} d="M184 40 C182 90 168 130 146 160 C132 180 140 204 166 204 L234 204 C260 204 268 180 254 160 C232 130 218 90 216 40 Z" fill="#EBC1A3" stroke="#B9876A" strokeWidth={2.5} onClick={tap('boutNez')} />
+      <g className={'part' + hl('narines')} onClick={tap('narines')}>
+        <ellipse cx={176} cy={184} rx={15} ry={9} fill="#4A2A1E" transform="rotate(-14 176 184)" />
+        <ellipse cx={224} cy={184} rx={15} ry={9} fill="#4A2A1E" transform="rotate(14 224 184)" />
+        <path d={hairs(176) + ' ' + hairs(224)} stroke="#C9A189" strokeWidth={1.4} />
+        <circle cx={176} cy={184} r={18} fill="transparent" /><circle cx={224} cy={184} r={18} fill="transparent" />
+      </g>
+      <path className={'part' + hl('bouche')} d="M150 232 Q200 262 250 232 Q200 246 150 232 Z" fill="#D6736A" stroke="#B5524A" strokeWidth={2} onClick={tap('bouche')} />
+      {arrow && <Arrow from={NEZ_LABEL[arrow]} to={NEZ_POINT[arrow]} />}
+    </svg>
+  )
+}
+
+/** Un visage : pour situer les yeux, le nez et les oreilles. */
+export function FaceSvg({ onTap, lit, wrong }: { onTap?: (p: VisagePart) => void; lit?: VisagePart; wrong?: string }) {
+  const tap = (p: VisagePart) => () => onTap?.(p)
+  const hl = (p: VisagePart) => (lit === p ? ' lit' : '') + (wrong === p ? ' miss' : '')
+  const eye = (cx: number) => (
+    <g key={cx}>
+      <path d={`M${cx - 30} 150 Q${cx} 126 ${cx + 30} 150 Q${cx} 170 ${cx - 30} 150 Z`} fill="#fff" stroke="#8A5A40" strokeWidth={2.5} />
+      <circle cx={cx} cy={150} r={11} fill="#5B7A3A" /><circle cx={cx} cy={150} r={5} fill="#111" />
+      <path d={`M${cx - 30} 150 Q${cx} 126 ${cx + 30} 150`} fill="none" stroke="#2B1D16" strokeWidth={3} />
+      <circle cx={cx} cy={150} r={32} fill="transparent" />
+    </g>
+  )
+  return (
+    <svg className="body-svg face" viewBox="0 0 400 320" role="img" aria-label="Un visage">
+      <g className={'part' + hl('oreilles')} onClick={tap('oreilles')}>
+        <ellipse cx={84} cy={178} rx={22} ry={36} fill="#EBC1A3" stroke="#B9876A" strokeWidth={2.5} />
+        <ellipse cx={316} cy={178} rx={22} ry={36} fill="#EBC1A3" stroke="#B9876A" strokeWidth={2.5} />
+        <path d="M86 160 Q74 178 88 196 M314 160 Q326 178 312 196" fill="none" stroke="#B9876A" strokeWidth={2.5} />
+      </g>
+      <ellipse className={'part' + hl('peau')} cx={200} cy={180} rx={112} ry={130} fill="#F3D9C4" stroke="#C99A7C" strokeWidth={2.5} onClick={tap('peau')} />
+      <path className={'part' + hl('cheveux')} d="M88 150 C80 60 140 22 200 22 C268 22 324 64 312 150 C300 110 270 80 200 84 C140 80 104 104 88 150 Z" fill="#6B4A2F" onClick={tap('cheveux')} />
+      <path d="M128 122 Q155 110 182 120 M218 120 Q245 110 272 122" fill="none" stroke="#6B4A2F" strokeWidth={6} strokeLinecap="round" pointerEvents="none" />
+      <g className={'part' + hl('yeux')} onClick={tap('yeux')}>{eye(155)}{eye(245)}</g>
+      <g className={'part' + hl('nez')} onClick={tap('nez')}>
+        <path d="M200 160 C198 186 186 200 182 212 C180 222 190 226 200 224 C210 226 220 222 218 212 C214 200 202 186 200 160 Z" fill="#EBC1A3" stroke="#B9876A" strokeWidth={2.5} />
+        <ellipse cx={192} cy={218} rx={4} ry={2.5} fill="#4A2A1E" /><ellipse cx={208} cy={218} rx={4} ry={2.5} fill="#4A2A1E" />
+        <ellipse cx={200} cy={200} rx={24} ry={34} fill="transparent" />
+      </g>
+      <g className={'part' + hl('bouche')} onClick={tap('bouche')}>
+        <path d="M168 256 Q200 282 232 256 Q200 266 168 256 Z" fill="#D6736A" stroke="#B5524A" strokeWidth={2} />
+        <ellipse cx={200} cy={262} rx={38} ry={16} fill="transparent" />
+      </g>
+    </svg>
+  )
+}
+
+function Visage({ q, done, finish }: Sub & { q: Q<'visage'> }) {
+  const [wrong, setWrong] = useState<string>()
+  const [msg, setMsg] = useState<string>()
+  const good = PART_NAME[q.target]
+  const onTap = (p: VisagePart) => {
+    if (done) return
+    const name = PART_NAME[p]
+    if (!finish(name, good, p === q.target)) { setWrong(p); setMsg(`Ça, c’est ${name}.`); setTimeout(() => setWrong(undefined), 900) }
+  }
+  return (
+    <div className="sens-q">
+      <div className="body-wrap face-wrap"><FaceSvg onTap={onTap} lit={done ? q.target : undefined} wrong={wrong} /></div>
+      {msg && !done && <p className="sens-tip">{msg}</p>}
+    </div>
+  )
+}
+
+function Parts({ q, done, finish }: Sub & { q: Q<'oeil' | 'oreille' | 'nez'> }) {
   const [wrong, setWrong] = useState<string>()
   const [msg, setMsg] = useState<string>()
   const [text, setText] = useState('')
   const [tries, setTries] = useState(0)
   const good = PART_NAME[q.target]
-  const Svg = q.part === 'oeil' ? EyeSvg : EarSvg
+  const Svg = q.part === 'oeil' ? EyeSvg : q.part === 'nez' ? NoseSvg : EarSvg
   const onTap = (p: string) => {
     if (done || q.mode !== 'toucher') return
-    const ok = p === q.target
-    const name = PART_NAME[p as BodyPart] ?? OTHER_NAME[p]
+    const bone = p === 'marteau' || p === 'enclume' || p === 'etrier'
+    const ok = p === q.target || (q.target === 'osselets' && bone)
+    // Sur l'oreille du test, un osselet touché s'appelle « les osselets » (sauf quand on cherche l'étrier).
+    const shown = bone && q.target !== 'etrier' && q.target !== 'osselets' && q.part === 'oreille' && !q.ask ? 'osselets' : p
+    const name = PART_NAME[shown as BodyPart] ?? OTHER_NAME[p]
     if (!finish(name, good, ok)) { setWrong(p); setMsg(`Ça, c’est ${name}.`); setTimeout(() => setWrong(undefined), 900) }
   }
   const word = PART_WORD[q.target] ?? good

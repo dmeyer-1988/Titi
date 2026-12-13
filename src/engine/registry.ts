@@ -315,7 +315,7 @@ export const TYPES: { [K in ExerciseType]: TypeDef<K> } = {
   sens: {
     subject: 'sciences', label: 'Les 3 sens', min: 3,
     help: "La vue, l'odorat et l'ouïe, d'après les fiches de la classe : associer sens, verbe et organe (l'ouïe → entendre → les oreilles), situer et écrire les parties de l'œil (paupière, cils, iris, pupille) et de l'oreille (pavillon, lobe, tympan…), le rôle de chaque partie (pupille, iris, poils du nez, narines, l'étrier, le plus petit os du corps), les illusions d'optique, et comparer des sons (aigu/grave, fort/faible, court/long).",
-    defaultConfig: () => ({ themes: ['organes', 'oeil', 'oreille', 'role', 'illusion'], ecrire: true, questions: 12 }),
+    defaultConfig: () => ({ themes: ['organes', 'oeil', 'roleOeil', 'illusion', 'nez', 'oreille', 'os'], ecrire: true, questions: 14 }),
     make: (cfg) => sensRound(cfg, clamp(cfg.questions ?? 12, 3, 30)),
   },
   alphabet: {

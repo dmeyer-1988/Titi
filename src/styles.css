@@ -1259,3 +1259,5 @@ button.cbox { cursor: pointer; font-family: var(--display); }
 .son-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 130px; padding: 16px 20px 10px; border-radius: 22px; border: 3px solid var(--rule); background: #fff; font-family: var(--display); font-weight: 800; font-size: 22px; cursor: pointer; }
 .son-btn .ico { font-size: 44px; }
 .son-btn.on { border-color: var(--court); background: var(--court-soft); transform: scale(1.04); }
+.body-wrap.face-wrap { max-width: 380px; }
+.body-wrap.face-wrap { max-width: 430px; }

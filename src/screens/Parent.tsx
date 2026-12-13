@@ -125,7 +125,7 @@ function describe(ex: Exercise) {
   }
   if (ex.type === 'sens') {
     const k = ex.config as unknown as { themes: string[]; ecrire: boolean }
-    const L: Record<string, string> = { organes: 'sens et organes', oeil: 'œil', oreille: 'oreille', role: 'rôles', illusion: 'illusions', sons: 'sons' }
+    const L: Record<string, string> = { organes: 'sens et organes', oeil: 'parties de l’œil', roleOeil: 'rôle de l’œil', illusion: 'illusions', nez: 'narines', oreille: 'oreille', os: 'plus petit os', role: 'quiz mélangé', sons: 'sons' }
     return `${k.themes.map(x => L[x]).join(', ')}${k.ecrire ? ', écrire les noms' : ''}${rev}`
   }
   if (ex.type === 'nombres') {
