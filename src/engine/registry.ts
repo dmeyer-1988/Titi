@@ -14,6 +14,7 @@ import { nombreParts, nombresKey, nombresQuestion } from './nombres'
 import { masseQuestion } from './masse'
 import { problemeQuestion } from './probleme'
 import { formeParts, formesKey, formesQuestion } from './formes'
+import { sensKey, sensRound } from './sens'
 import { alphaKey, alphaQuestion, alphaSkills } from './alphabet'
 import { DICTEE_LISTE5, dicteeRound } from './dictee'
 import { cantonsOf, cantonsRound, continentsRound, drapeauxRound } from './geo'
@@ -23,6 +24,7 @@ export const SUBJECTS: { id: Subject; label: string; tagline: string }[] = [
   { id: 'maths', label: 'Maths', tagline: 'Nombres et opérations' },
   { id: 'francais', label: 'Français', tagline: 'Lire et écrire' },
   { id: 'geo', label: 'Géographie', tagline: 'Le monde et la Suisse' },
+  { id: 'sciences', label: 'Sciences', tagline: 'Les sens et le corps' },
 ]
 
 const rnd = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1))
@@ -57,6 +59,7 @@ function key(q: Question) {
   if (q.kind === 'mystere') return 'm' + castleKey(q.secret)
   if (q.kind === 'capacite') return 'v' + Math.random()
   if (q.kind === 'nombres') return nombresKey(q)
+  if (q.kind === 'sens') return sensKey(q)
   if (q.kind === 'formes') return formesKey(q)
   if (q.kind === 'masse') return 'w' + Math.random()
   if (q.kind === 'probleme') return 'q' + q.a + '-' + q.b + q.genre
@@ -308,6 +311,12 @@ export const TYPES: { [K in ExerciseType]: TypeDef<K> } = {
       const order = rotating(n, shuffle(formeParts(cfg)))
       return uniqueRound(n, i => formesQuestion(order[i]))
     },
+  },
+  sens: {
+    subject: 'sciences', label: 'Les 3 sens', min: 3,
+    help: "La vue, l'odorat et l'ouïe, d'après les fiches de la classe : associer sens, verbe et organe (l'ouïe → entendre → les oreilles), situer et écrire les parties de l'œil (paupière, cils, iris, pupille) et de l'oreille (pavillon, lobe, tympan…), le rôle de chaque partie (pupille, iris, poils du nez, narines, l'étrier, le plus petit os du corps), les illusions d'optique, et comparer des sons (aigu/grave, fort/faible, court/long).",
+    defaultConfig: () => ({ themes: ['organes', 'oeil', 'oreille', 'role', 'illusion', 'sons'], ecrire: true, questions: 12 }),
+    make: (cfg) => sensRound(cfg, clamp(cfg.questions ?? 12, 3, 30)),
   },
   alphabet: {
     subject: 'francais', label: "L'alphabet", min: 3,

@@ -41,7 +41,7 @@ export function Highlight({ text }: { text: string }) {
 
 const ROWS = ['abcdefghi', 'jklmnopqr', 'stuvwxyz', "éèêàç'-"]
 
-function Keyboard({ onKey, onBack, onOk, okDisabled }: { onKey: (k: string) => void; onBack: () => void; onOk: () => void; okDisabled: boolean }) {
+export function Keyboard({ onKey, onBack, onOk, okDisabled }: { onKey: (k: string) => void; onBack: () => void; onOk: () => void; okDisabled: boolean }) {
   const [caps, setCaps] = useState(false)
   const key = (k: string) => { onKey(caps ? k.toUpperCase() : k); setCaps(false); sounds.tick(3) }
   return (

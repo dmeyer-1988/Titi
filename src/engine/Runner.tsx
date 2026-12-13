@@ -18,6 +18,8 @@ import { NombresQ } from './NombresQ'
 import { MasseQ } from './MasseQ'
 import { ProblemeQ } from './ProblemeQ'
 import { FormesQ } from './FormesQ'
+import { SensQ } from './SensQ'
+import { PART_NAME, SENS_LABEL, explainSens, organesPrompt } from './sens'
 import { explainNombres } from './nombres'
 import { billeName, explainMasse } from './masse'
 import { problemeCalc } from './probleme'
@@ -140,6 +142,21 @@ export function Runner({ exercise, items, onFinished, childName, test, skill, on
       return q.mode === 'verser'
         ? { text: <>Qui contient le plus ? Verse le <strong style={{ color: q.a.color }}>{q.a.name}</strong> dans le <strong style={{ color: q.b.color }}>{q.b.name}</strong> pour comparer.</>, speech: `Qui contient le plus ? Le récipient ${q.a.name} est plein. Verse-le dans le ${q.b.name} pour comparer.` }
         : { text: <>Qui contient le plus ?</>, speech: `On a rempli le ${q.a.name} jusqu'en haut, puis on l'a versé dans le ${q.b.name}. Lequel contient le plus ?` }
+    if (q.kind === 'sens') {
+      if (q.part === 'organes') { const t = organesPrompt(q); return { text: <>{t}</>, speech: t } }
+      if (q.part === 'role') return { text: <>{SENS_LABEL.role}</>, speech: q.item.q }
+      if (q.part === 'oeil' || q.part === 'oreille') {
+        const n = PART_NAME[q.target]
+        if (q.mode === 'toucher') return { text: <>Touche <strong>{n}</strong>.</>, speech: `Touche ${n}.` }
+        if (q.mode === 'nommer') return { text: <>Comment s'appelle cette partie ?</>, speech: "Regarde la flèche. Comment s'appelle cette partie ?" }
+        return { text: <>Écris le nom de cette partie.</>, speech: 'Regarde la flèche, et écris le nom de cette partie.' }
+      }
+      if (q.part === 'illusion') {
+        const t = q.fig === 'ebbinghaus' ? 'Quel rond orange est le plus grand ?' : q.fig === 'ponzo' ? 'Quelle barre rouge est la plus longue ?' : 'Quelle ligne est la plus longue ?'
+        return { text: <>{t}</>, speech: t + ' Regarde bien !' }
+      }
+      return { text: <>Écoute les deux sons 🔊</>, speech: 'Écoute les deux sons, puis réponds.' }
+    }
     if (q.kind === 'nombres') {
       if (q.part === 'lire') return { text: <>Écris ce nombre en chiffres.</>, speech: 'Lis le nombre écrit en lettres, et écris-le en chiffres.' }
       if (q.part === 'oral') return { text: <>Écoute le nombre 🔊 et écris-le en chiffres.</>, speech: words(q.n) }
@@ -235,6 +252,11 @@ export function Runner({ exercise, items, onFinished, childName, test, skill, on
         ? (q.skill === 'lire' ? "Descends jusqu'à la lettre de la colonne, puis va à gauche jusqu'au chiffre de la ligne."
           : q.skill === 'placer' ? `Ça, c'est le nœud ${given}. Trouve d'abord la colonne (la lettre en bas), puis la ligne (le chiffre à gauche).`
           : `Ça, c'est le nœud ${given}. Pose ton doigt sur ${nodeName(q.at)} et compte les nœuds un par un.`)
+        : q.kind === 'sens'
+        ? (q.part === 'illusion' ? 'Regarde les traits pointillés : ils montrent la vraie taille.'
+          : q.part === 'sons' ? 'Réécoute les deux sons, un après l’autre.'
+          : q.part === 'oeil' || q.part === 'oreille' ? (q.mode === 'ecrire' ? 'Vérifie chaque lettre, et les accents.' : 'Regarde bien le dessin.')
+          : 'Relis bien chaque réponse.')
         : q.kind === 'nombres'
         ? (q.variant === 'symbole' ? "Compare d'abord les dizaines. Si elles sont pareilles, compare les unités. La pointe montre le plus petit."
           : q.variant === 'ranger' ? "Cherche d'abord le plus petit : regarde les dizaines."
@@ -310,6 +332,9 @@ export function Runner({ exercise, items, onFinished, childName, test, skill, on
       say(`${praise} Tu as trouvé le château mystère !`)
     } else if (q.kind === 'chateaux') {
       sub = `${q.answer.join(' + ')} = ${q.total} cubes. Tu as bien ajusté tes essais !`
+      say(praise)
+    } else if (q.kind === 'sens') {
+      sub = explainSens(q)
       say(praise)
     } else if (q.kind === 'nombres') {
       sub = explainNombres(q)
@@ -451,6 +476,7 @@ export function Runner({ exercise, items, onFinished, childName, test, skill, on
           {q.kind === 'capacite' && (
             <CapaciteQ key={idx} q={q} onAttempt={onAttempt} onSolved={onSolved} onNudge={() => {}} />
           )}
+          {q.kind === 'sens' && <SensQ key={idx} q={q} onAttempt={onAttempt} onSolved={onSolved} onNudge={() => {}} />}
           {q.kind === 'nombres' && <NombresQ key={idx} q={q} onAttempt={onAttempt} onSolved={onSolved} onNudge={() => {}} />}
           {q.kind === 'masse' && <MasseQ key={idx} q={q} onAttempt={onAttempt} onSolved={onSolved} onNudge={() => {}} />}
           {q.kind === 'probleme' && <ProblemeQ key={idx} q={q} onAttempt={onAttempt} onSolved={onSolved} onNudge={() => {}} />}

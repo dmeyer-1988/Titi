@@ -123,6 +123,11 @@ function describe(ex: Exercise) {
     const L: Record<string, string> = { lire: 'lire', placer: 'placer', bouger: 'déplacer' }
     return `quadrillage ${k.size} × ${k.size}, ${k.skills.map(x => L[x]).join(', ')}${rev}`
   }
+  if (ex.type === 'sens') {
+    const k = ex.config as unknown as { themes: string[]; ecrire: boolean }
+    const L: Record<string, string> = { organes: 'sens et organes', oeil: 'œil', oreille: 'oreille', role: 'rôles', illusion: 'illusions', sons: 'sons' }
+    return `${k.themes.map(x => L[x]).join(', ')}${k.ecrire ? ', écrire les noms' : ''}${rev}`
+  }
   if (ex.type === 'nombres') {
     const k = ex.config as unknown as { parts: string[]; max: number }
     const L: Record<string, string> = { lire: 'lire', ecrire: 'écrire', oral: 'oral', dizaines: 'dizaines/unités', comparer: 'comparer' }

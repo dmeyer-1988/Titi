@@ -1225,3 +1225,37 @@ button.cbox { cursor: pointer; font-family: var(--display); }
   .nb-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .masse-answers.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------- Sciences : les sens ---------- */
+.subject-title.sciences { color: #9B4F96; }
+.htile.sciences { background: #F4E6F3; }
+.htile.sciences .htile-name { color: #9B4F96; }
+.subject-art.sciences { gap: 4px; font-size: 46px; line-height: 1; }
+.htile .subject-art.sciences { font-size: 30px; }
+.sens-thumb { font-size: 26px; gap: 4px; }
+.sens-q { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+.sens-given { display: flex; align-items: center; gap: 14px; font-family: var(--display); font-weight: 800; font-size: clamp(30px, 5vw, 44px); color: #9B4F96; background: #F4E6F3; border-radius: 20px; padding: 12px 26px 6px; }
+.sens-given .ico { font-size: 1.2em; }
+.sens-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; max-width: 640px; margin-top: 0; }
+.sens-answers .answer { min-height: 76px; justify-content: center; }
+.sens-answers .n.small { font-size: clamp(18px, 3vw, 26px); text-align: center; }
+.sens-pic { font-size: 64px; line-height: 1; }
+.sens-question { margin: 0; font-size: clamp(20px, 3vw, 26px); font-weight: 700; text-align: center; max-width: 680px; }
+.sens-tip { margin: 0; color: var(--ink-soft); text-align: center; font-size: 18px; }
+.body-wrap { width: 100%; max-width: 560px; }
+.body-wrap.small { max-width: 400px; }
+.body-svg { display: block; width: 100%; height: auto; }
+.body-svg .part, .body-svg .hit { cursor: pointer; transition: filter .2s; }
+.body-svg .part.lit { filter: drop-shadow(0 0 6px #2F8F55) drop-shadow(0 0 3px #2F8F55); }
+.body-svg .part.miss { animation: shake .4s; filter: drop-shadow(0 0 5px #D6453A); }
+.body-svg .lashes.lit { filter: drop-shadow(0 0 4px #2F8F55); }
+.sens-write { display: flex; align-items: baseline; gap: 10px; font-size: 32px; font-family: var(--display); font-weight: 800; }
+.sens-write .art { color: var(--ink-soft); }
+.sens-write .typed { min-width: 200px; border-bottom: 3px dashed var(--rule); padding: 0 6px; color: var(--court-deep); }
+.sens-write.ok .typed { color: var(--ok); border-color: var(--ok); }
+.illusion-wrap { width: 100%; max-width: 520px; background: #fff; border: 3px solid var(--rule); border-radius: 20px; padding: 8px; }
+.illusion { display: block; width: 100%; height: auto; }
+.sons-play { display: flex; gap: 18px; }
+.son-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 130px; padding: 16px 20px 10px; border-radius: 22px; border: 3px solid var(--rule); background: #fff; font-family: var(--display); font-weight: 800; font-size: 22px; cursor: pointer; }
+.son-btn .ico { font-size: 44px; }
+.son-btn.on { border-color: var(--court); background: var(--court-soft); transform: scale(1.04); }

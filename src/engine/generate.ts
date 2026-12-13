@@ -9,6 +9,7 @@ import type { NombresQuestion } from './nombres'
 import type { MasseQuestion } from './masse'
 import type { ProblemeQuestion } from './probleme'
 import type { FormesQuestion } from './formes'
+import type { SensQuestion } from './sens'
 import type { PaquetsQuestion } from './paquets'
 import type { CalcQuestion } from './calcul'
 import type { AlphaQuestion } from './alphabet'
@@ -43,6 +44,6 @@ export interface SonQuestion {
   kind: 'son'
   word: string
 }
-export type Question = NombresQuestion | MasseQuestion | ProblemeQuestion | FormesQuestion | DrapeauQuestion | ContinentQuestion | CantonQuestion | DicteeQuestion | MystereQuestion | NoeudsQuestion | ChateauxQuestion | CapaciteQuestion | CollectionQuestion | SuiteQuestion | TableQuestion | AlphaQuestion | SonQuestion | CalcQuestion | PaquetsQuestion
+export type Question = SensQuestion | NombresQuestion | MasseQuestion | ProblemeQuestion | FormesQuestion | DrapeauQuestion | ContinentQuestion | CantonQuestion | DicteeQuestion | MystereQuestion | NoeudsQuestion | ChateauxQuestion | CapaciteQuestion | CollectionQuestion | SuiteQuestion | TableQuestion | AlphaQuestion | SonQuestion | CalcQuestion | PaquetsQuestion
 
 export { makeRound, cellKey, cellValue, shuffle } from './registry'

@@ -405,3 +405,38 @@ describe('formes', () => {
     }
   })
 })
+
+import { QUIZ, sameWord } from './sens'
+describe('les sens', () => {
+  it('chaque partie se génère et reste juste', () => {
+    for (let i = 0; i < 60; i++) {
+      const round = makeRound(mk('sens', { themes: ['organes', 'oeil', 'oreille', 'role', 'illusion', 'sons'], ecrire: true, questions: 18 }))
+      expect(round.length).toBe(18)
+      for (const q of round) {
+        if (q.kind !== 'sens') throw new Error(q.kind)
+        if (q.part === 'organes') { expect(q.options).toContain(q.answer); expect(new Set(q.options).size).toBe(4) }
+        if (q.part === 'role') { expect(q.options).toContain(q.item.good); expect(q.options).toHaveLength(3) }
+        if ((q.part === 'oeil' || q.part === 'oreille') && q.mode === 'nommer') expect(new Set(q.options).size).toBe(4)
+        if (q.part === 'sons') {
+          const [a, b] = q.tones, w = q.answer === 0 ? a : b, o = q.answer === 0 ? b : a
+          if (q.prop === 'aigu') expect(w.freq).toBeGreaterThan(o.freq)
+          if (q.prop === 'grave') expect(w.freq).toBeLessThan(o.freq)
+          if (q.prop === 'fort') expect(w.gain).toBeGreaterThan(o.gain)
+          if (q.prop === 'faible') expect(w.gain).toBeLessThan(o.gain)
+          if (q.prop === 'long') expect(w.dur).toBeGreaterThan(o.dur)
+          if (q.prop === 'court') expect(w.dur).toBeLessThan(o.dur)
+        }
+      }
+    }
+  })
+  it('pas de doublon dans le quiz', () => {
+    expect(new Set(QUIZ.map(x => x.q)).size).toBe(QUIZ.length)
+    for (const x of QUIZ) expect(new Set([x.good, ...x.bad]).size).toBe(3)
+  })
+  it('écriture : on accepte l’article et les majuscules, pas les fautes', () => {
+    expect(sameWord('La paupière', 'paupière')).toBe(true)
+    expect(sameWord('paupiere', 'paupière')).toBe(false)
+    expect(sameWord(' Tympan ', 'tympan')).toBe(true)
+    expect(sameWord("l'iris", 'iris')).toBe(true)
+  })
+})

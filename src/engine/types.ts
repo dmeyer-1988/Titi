@@ -3,7 +3,7 @@
 
 
 /** Matières affichées sur l'accueil. La matière d'un exercice découle de son type (voir registry.ts). */
-export type Subject = 'maths' | 'francais' | 'geo'
+export type Subject = 'maths' | 'francais' | 'geo' | 'sciences'
 
 /** "Entoure la collection de N balles" et "Combien de balles ?" */
 export interface CollectionConfig {
@@ -210,6 +210,16 @@ export interface FormesConfig {
   questions: number
 }
 
+/** « Les sens » : la vue, l'odorat, l'ouïe. */
+export type SensPart = 'organes' | 'oeil' | 'oreille' | 'role' | 'illusion' | 'sons'
+export interface SensConfig {
+  themes: SensPart[]
+  /** écrire le nom des parties au clavier (paupière, pupille, tympan…) */
+  ecrire: boolean
+  revision?: boolean
+  questions: number
+}
+
 /** Associe chaque type à sa config : avec Exercise, la paire (type, config) est garantie. */
 export interface ConfigFor {
   entoure: CollectionConfig
@@ -226,6 +236,7 @@ export interface ConfigFor {
   masse: MasseConfig
   probleme: ProblemeConfig
   formes: FormesConfig
+  sens: SensConfig
   alphabet: AlphabetConfig
   son: SonConfig
   dictee: DicteeConfig

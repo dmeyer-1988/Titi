@@ -76,3 +76,22 @@ export function say(text: string) {
     speechSynthesis.speak(u)
   } catch { /* ignore */ }
 }
+
+/** Un son tenu (jeu « Aigu, fort, long ? ») : fréquence, volume 0-1, durée en secondes. Joue même si les petits sons sont coupés. */
+export function playTone(freq: number, gain: number, dur: number) {
+  try {
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    ctx = ctx || new AC()
+    if (ctx.state === 'suspended') void ctx.resume()
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + 0.02
+    o.type = 'sine'
+    o.frequency.value = freq
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.exponentialRampToValueAtTime(Math.max(0.001, gain), t + 0.03)
+    g.gain.setValueAtTime(Math.max(0.001, gain), t + Math.max(0.05, dur - 0.06))
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+    o.connect(g).connect(ctx.destination)
+    o.start(t)
+    o.stop(t + dur + 0.05)
+  } catch { /* son indisponible */ }
+}

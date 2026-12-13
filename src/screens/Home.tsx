@@ -43,6 +43,9 @@ export function Thumb({ ex }: { ex: Exercise }) {
       </div>
     )
   }
+  if (ex.type === 'sens') {
+    return <div className="thumb geo-thumb sens-thumb" aria-hidden="true"><span>👁️</span><span>👃</span><span>👂</span></div>
+  }
   if (ex.type === 'nombres') {
     return <div className="thumb nb-thumb" aria-hidden="true"><span className="w">septante-quatre</span><span className="eq">= 74</span></div>
   }
@@ -171,6 +174,13 @@ function SubjectArt({ id }: { id: Subject }) {
         <Pack />
         <span className="op">+</span>
         <span className="num">7</span>
+      </div>
+    )
+  }
+  if (id === 'sciences') {
+    return (
+      <div className="subject-art sciences" aria-hidden="true">
+        <span>👁️</span><span>👃</span><span>👂</span>
       </div>
     )
   }
